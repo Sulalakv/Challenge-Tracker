@@ -1,0 +1,6 @@
+/* Challenge tab: Manage (edit, pause, restart, complete, cancel, archive, delete) */
+function tMan(c){const b=(a,l,k='')=>`<button class="${k}" style="margin:4px" onclick="act('${c.id}','${a}')">${l}</button>`;return`<div class=card>${b('edit','✏️ Edit','sec')}${c.status=='paused'?b('resume','▶ Resume'):c.status=='active'?b('pause','⏸ Pause','sec'):''}${b('restart','🔁 Restart','sec')}${b('complete','🏁 Complete')}${b('cancel','✖ Cancel','sec')}${b('archive','🗄 Archive','sec')}${b('delete','🗑 Delete','dng')}</div><p class=mu>Editing never erases recorded progress; removed tasks keep their past logs.</p>`}
+function act(id,a){const c=DB.ch.find(x=>x.id==id);if(a=='edit'){F=JSON.parse(JSON.stringify(c));F.edit=true;route='form';return render()}
+ if(a=='delete'){if(!confirm('Delete permanently?'))return;DB.ch=DB.ch.filter(x=>x.id!=id);save();return go('list')}
+ if(a=='restart'){if(!confirm('Restart? All logs are cleared.'))return;const n=diff(c.start,c.end);c.logs={};c.fl={};c.dnotes={};c.start=today();c.end=add(today(),n);c.status='active'}
+ else c.status={pause:'paused',resume:'active',complete:'completed',cancel:'cancelled',archive:'archived'}[a];save();if(['complete','cancel','archive'].includes(a))go('hist');else render()}

@@ -1,0 +1,2 @@
+/* Reminder checks + notifications */
+setInterval(()=>{if(!U||!DB)return;const t=today(),n=hm();DB.ch.filter(c=>c.status=='active'&&c.start<=t&&c.end>=t).forEach(c=>sched(c,t).forEach(k=>{const times=(k.rem||k.time||'').split(',').map(s=>s.trim());if(k.remOn&&times.includes(n)){const key=t+n+k.id;if(sessionStorage[key])return;sessionStorage[key]=1;toast('⏰ '+k.name+' · '+c.name);try{Notification.permission=='granted'&&new Notification('⏰ '+k.name,{body:c.name})}catch(e){}}}))},20000);

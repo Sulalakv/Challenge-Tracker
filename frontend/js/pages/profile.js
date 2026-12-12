@@ -1,0 +1,9 @@
+/* Profile page: account, notifications, categories, backup */
+function me(){return`<h1>Profile</h1><div class=card><label>Name</label><input value="${esc(DB.name)}" onchange="DB.name=this.value;save()"><label>Email</label><input value="${esc(U)}" disabled><label>New password</label><div class=row><input id=np type=password><button class=f0 onclick="chp()">Change</button></div></div>
+ <div class=card><b>🔔 Reminders</b><p class=mu>Browser notifications fire while the app is open (installed to home screen or in a tab). In-app alerts always show.</p><button onclick="Notification.requestPermission().then(r=>toast('Notifications: '+r))">Enable notifications</button></div>
+ <div class=card><b>Categories</b><p class=mu>${DEFCATS.join(', ')}</p>${DB.cats.map((x,i)=>`<div class="row sp"><span>${esc(x)}</span><a class=f0 onclick="DB.cats.splice(${i},1);save();render()">remove</a></div>`).join('')}<div class=row><input id=nc placeholder="New category"><button class=f0 onclick="addCat($('nc').value)">Add</button></div></div>
+ <div class=card><b>Backup</b><br><button class=sec onclick="exp()">Export JSON</button> <input type=file accept=.json onchange="imp(this)"></div><button class=dng onclick="logout()">Logout</button>`}
+function chp(){const p=$('np').value;if(p.length<4)return toast('Min 4 chars');const u=ld('ct_users');u[U].h=H(p);sv('ct_users',u);toast('Password changed')}
+function addCat(v){v=(v||'').trim();if(v&&!cats().includes(v)){DB.cats.push(v);save()}render()}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)]));a.download='challenges-backup.json';a.click()}
+function imp(i){const r=new FileReader();r.onload=()=>{try{DB=JSON.parse(r.result);save();toast('Imported');render()}catch(e){toast('Bad file')}};r.readAsText(i.files[0])}

@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: challenge-tracker-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL   # paste your Supabase/Neon Postgres connection string
+        sync: false
+      - key: CORS_ORIGINS   # e.g. https://your-app.pages.dev
+        sync: false
