@@ -2,7 +2,7 @@
 
 Create your own challenges (study, skincare, fitness, anything), add daily tasks with flexible tracking types, and watch progress, streaks and calendars. Installable on phone and laptop, works offline, syncs across devices.
 
-**Live demo:** _add your Cloudflare Pages URL_ · **API docs:** _your-api.onrender.com/docs_
+**Deployment status:** Planned — currently running locally.
 
 ## Stack
 | Layer | Tech |
