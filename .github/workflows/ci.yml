@@ -15,4 +15,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: cat $(grep -o 'js/[^"]*\.js' frontend/index.html | sed 's|^|frontend/|') > /tmp/all.js && node --check /tmp/all.js
+      - run: cat $(grep -o 'js/[^"]*\.js' frontend/app/index.html | sed 's|^|frontend/|') > /tmp/all.js && node --check /tmp/all.js
+      - run: node --check frontend/sw.js

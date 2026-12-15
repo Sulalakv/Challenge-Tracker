@@ -1,31 +1,119 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#b9795f"><title>My Challenges</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/pages/todo.css"></head>
-<body><div id="app"></div><div id="toast"></div>
-<script src="js/config.js"></script>
-<script src="js/core/state.js"></script>
-<script src="js/core/logic.js"></script>
-<script src="js/core/charts.js"></script>
-<script src="js/components/task-row.js"></script>
-<script src="js/pages/auth.js"></script>
-<script src="js/pages/dashboard.js"></script>
-<script src="js/pages/challenges.js"></script>
-<script src="js/pages/challenge-detail.js"></script>
-<script src="js/pages/tabs/today.js"></script>
-<script src="js/pages/tabs/progress.js"></script>
-<script src="js/pages/tabs/calendar.js"></script>
-<script src="js/pages/tabs/plan.js"></script>
-<script src="js/pages/tabs/manage.js"></script>
-<script src="js/pages/history.js"></script>
-<script src="js/pages/profile.js"></script>
-<script src="js/pages/goals.js"></script>
-<script src="js/pages/todo.js"></script>
-<script src="js/pages/form.js"></script>
-<script src="js/core/render.js"></script>
-<script src="js/services/api.js"></script>
-<script src="js/services/pwa.js"></script>
-<script src="js/services/push.js"></script>
-<script src="js/services/icons.js"></script>
-<script src="js/services/reminders.js"></script>
-<script src="js/main.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b9795f">
+  <title>My Challenges | Free Habit Tracker & Daily Goal Planner</title>
+  <meta name="description" content="Build better habits with My Challenges. Create your own challenges, plan daily tasks, track goals and streaks, and use your installable productivity app offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="My Challenges — Make progress, one day at a time">
+  <meta property="og:description" content="A free personal challenge, habit and goal tracker with daily to-dos, progress insights and offline access.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="stylesheet" href="css/landing.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"My Challenges","applicationCategory":"ProductivityApplication","operatingSystem":"Web browser","description":"A customizable habit, daily task and goal tracking web app.","isAccessibleForFree":true}
+  </script>
+  <script>
+    // Preserve the launch behavior of older installations that start at the root.
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+      window.location.replace('./app/');
+    }
+  </script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="My Challenges home">
+        <img src="icons/icon-192.png" alt="" width="42" height="42">
+        <span>My Challenges</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a class="button button-small" href="app/">Open app</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero container">
+      <div class="hero-copy">
+        <p class="eyebrow">Your goals. Your pace.</p>
+        <h1>Make progress,<br> <em>one day at a time.</em></h1>
+        <p class="hero-description">Create your own challenges, build everyday habits, organize your to-do list and see how far you've come — all in one simple, installable app.</p>
+        <div class="actions">
+          <a class="button" href="app/">Get started for free <span aria-hidden="true">→</span></a>
+          <a class="secondary" href="#features">Explore features</a>
+        </div>
+        <p class="subtle">Works on your phone or desktop. No app-store download required.</p>
+      </div>
+      <div class="preview" aria-label="Example of a daily challenge">
+        <div class="preview-head">
+          <div><p class="preview-label">TODAY</p><h2>Little steps, big goals.</h2></div>
+          <img src="icons/icon-192.png" alt="" width="48" height="48">
+        </div>
+        <div class="preview-card">
+          <div class="preview-title"><div><small>MY CHALLENGE</small><h3>Learn something new</h3></div><span class="preview-pill">Day 8 / 30</span></div>
+          <div class="progress-label"><span>Today's progress</span><strong>67%</strong></div>
+          <div class="progress-track" role="img" aria-label="67 percent complete"><span></span></div>
+          <ul class="task-list">
+            <li><span class="check done" aria-hidden="true">✓</span><span>Read for 20 minutes</span><small>Done</small></li>
+            <li><span class="check done" aria-hidden="true">✓</span><span>Practice a new skill</span><small>Done</small></li>
+            <li><span class="check" aria-hidden="true"></span><span>Reflect on today</span><small>Pending</small></li>
+          </ul>
+        </div>
+        <div class="preview-bottom"><div><strong>7 days</strong><small>Example streak</small></div><div><strong>2 / 3</strong><small>Tasks complete</small></div></div>
+        <p class="preview-note">Illustrative example of your daily progress</p>
+      </div>
+    </section>
+    <section class="section section-soft" id="features">
+      <div class="container">
+        <div class="section-heading"><h2>A tracker that fits your life</h2><p>Whether you’re studying, working on a personal goal or simply building a routine, organize it your way.</p></div>
+        <div class="features">
+          <article><span class="feature-icon" aria-hidden="true">◎</span><h3>Custom challenges</h3><p>Create your own challenge, choose your dates, add recurring activities and track what matters to you.</p></article>
+          <article><span class="feature-icon" aria-hidden="true">✓</span><h3>Daily to-do lists</h3><p>Write down your tasks, mark them complete and keep your daily plans organized.</p></article>
+          <article><span class="feature-icon" aria-hidden="true">↗</span><h3>Goals and progress</h3><p>Review completion, streaks, calendars and progress over time to stay consistent.</p></article>
+          <article><span class="feature-icon" aria-hidden="true">◷</span><h3>Reminders</h3><p>Set reminders for your activities and enable notifications on supported devices. Delivery may vary.</p></article>
+          <article><span class="feature-icon" aria-hidden="true">⇄</span><h3>Offline access and sync</h3><p>Use your saved app offline after your first online visit. Synchronize your changes when your connection returns.</p></article>
+          <article><span class="feature-icon" aria-hidden="true">↓</span><h3>Install on your device</h3><p>Add the web app to your phone's home screen or your desktop using a compatible browser.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section container" id="how-it-works">
+      <div class="section-heading"><h2>Start in three simple steps</h2><p>A little planning goes a long way.</p></div>
+      <div class="steps">
+        <article><span>01</span><h3>Create your account</h3><p>Open the app and register to save your own challenges.</p></article>
+        <article><span>02</span><h3>Choose a goal</h3><p>Set up a personal challenge with daily activities and your own success criteria.</p></article>
+        <article><span>03</span><h3>Check in daily</h3><p>Complete tasks, view your progress and adjust your routine as you learn.</p></article>
+      </div>
+    </section>
+    <section class="section section-soft" id="install">
+      <div class="container install-panel">
+        <div><h2>Your planner, wherever you go.</h2><p>Open the web app in your browser and install it on a compatible device.</p><a class="button" href="app/">Open My Challenges</a></div>
+        <div class="install-guide">
+          <p><strong>Android and desktop</strong><br>Open the app in a compatible browser and choose Install app or Add to Home Screen from its menu.</p>
+          <p><strong>iPhone and iPad</strong><br>Open the app in Safari, tap Share and select Add to Home Screen.</p>
+          <p class="subtle">Install options and notification support depend on your browser and device.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section container faq">
+      <div class="section-heading"><h2>Frequently asked questions</h2></div>
+      <details><summary>Is My Challenges free?</summary><p>Yes. The current beta is free to use.</p></details>
+      <details><summary>Do I need to download an app?</summary><p>No. You can use it directly in a browser or install it on a supported device.</p></details>
+      <details><summary>Can I use it offline?</summary><p>Once the app and your information are saved on your device, you can use cached features offline. Sign-in on a new device and synchronization require an internet connection.</p></details>
+      <details><summary>Can I create my own type of challenge?</summary><p>Yes. Define your own goals, activities, schedules and tracking methods.</p></details>
+    </section>
+    <section class="final-cta">
+      <div class="container"><h2>Ready to start your next challenge?</h2><p>Pick a goal. Make a plan. Celebrate your progress.</p><a class="button" href="app/">Get started for free →</a></div>
+    </section>
+  </main>
+  <footer class="container footer">
+    <a class="brand" href="./"><img src="icons/icon-192.png" alt="" width="32" height="32">My Challenges</a>
+    <p>Personal productivity · Free beta</p>
+    <a href="privacy/">Privacy &amp; beta information</a>
+    <a href="https://github.com/Sulalakv/Challenge-Tracker" rel="noopener">GitHub project</a>
+  </footer>
+</body>
+</html>

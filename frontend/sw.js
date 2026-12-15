@@ -1,8 +1,123 @@
-/* Service worker: app shell works offline (stale-while-revalidate). API calls are never cached. */
-const V='ct-v2';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html'])));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.origin!=location.origin)return;
- e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(r),net=fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x}).catch(()=>hit);return hit||net}))});
-self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(_){}e.waitUntil(self.registration.showNotification(d.title||'Reminder',{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:d.tag||'ct'}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():self.clients.openWindow('./')))});
+/* Cache the landing page and complete app shell, but never API requests. */
+const V = 'ct-v4';
+const APP_SHELL = [
+  "./",
+  "./app/",
+  "./privacy/",
+  "css/landing.css",
+  "manifest.webmanifest",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "css/base.css",
+  "css/pages/todo.css",
+  "js/config.js",
+  "js/core/state.js",
+  "js/core/logic.js",
+  "js/core/charts.js",
+  "js/components/task-row.js",
+  "js/pages/auth.js",
+  "js/pages/dashboard.js",
+  "js/pages/challenges.js",
+  "js/pages/challenge-detail.js",
+  "js/pages/tabs/today.js",
+  "js/pages/tabs/progress.js",
+  "js/pages/tabs/calendar.js",
+  "js/pages/tabs/plan.js",
+  "js/pages/tabs/manage.js",
+  "js/pages/history.js",
+  "js/pages/profile.js",
+  "js/pages/goals.js",
+  "js/pages/todo.js",
+  "js/pages/form.js",
+  "js/core/render.js",
+  "js/services/api.js",
+  "js/services/pwa.js",
+  "js/services/push.js",
+  "js/services/icons.js",
+  "js/services/reminders.js",
+  "js/main.js"
+];
+const absolute = path => new URL(path, self.registration.scope).href;
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(V).then(cache =>
+    cache.addAll(APP_SHELL.map(absolute))
+  ).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('ct-') && key !== V)
+        .map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      url.pathname.startsWith('/api/')) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(V);
+    // Resolve query-string variants of the public pages to their cached HTML.
+    const path = url.pathname;
+    const known = path === '/' || path === '/index.html' ? './' :
+      path === '/app' || path === '/app/' || path === '/app/index.html' ? './app/' :
+      path === '/privacy' || path === '/privacy/' || path === '/privacy/index.html' ? './privacy/' : null;
+    if (request.mode === 'navigate') {
+      // Network-first navigation prevents serving the previous version's home page.
+      try {
+        const response = await fetch(request);
+        if (response.ok && !response.redirected && known) {
+          await cache.put(absolute(known), response.clone());
+        }
+        return response;
+      } catch (_) {
+        return (known && await cache.match(absolute(known))) ||
+          await cache.match(request) ||
+          new Response('You are offline. Connect to the internet and try again.', {
+            status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+      }
+    }
+    const cached = await cache.match(request) ||
+      (known && await cache.match(absolute(known)));
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response.ok && !response.redirected && APP_SHELL.map(absolute).includes(url.href)) {
+        await cache.put(request, response.clone());
+      }
+      return response;
+    } catch (_) {
+      // A missing, non-cached asset must not reject the FetchEvent promise.
+      return new Response('Resource unavailable offline.', {
+        status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
+    }
+  })());
+});
+
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data.json(); } catch (_) {}
+  event.waitUntil(self.registration.showNotification(data.title || 'Reminder', {
+    body: data.body || '',
+    icon: absolute('icons/icon-192.png'),
+    badge: absolute('icons/icon-192.png'),
+    tag: data.tag || 'ct'
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    const app = windows.find(client => {
+      const path = new URL(client.url).pathname;
+      return path === '/app/' || path === '/app' || path === '/app/index.html';
+    });
+    if (app) return app.focus();
+    return self.clients.openWindow(absolute('./app/'));
+  })());
+});

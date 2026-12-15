@@ -1,1 +1,15 @@
-{"name":"My Challenges","short_name":"Challenges","description":"Create your own goal. Track your daily actions. Build consistency.","start_url":".","display":"standalone","background_color":"#f0e1d6","theme_color":"#b9795f","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "My Challenges",
+  "short_name": "Challenges",
+  "description": "Create your own goal. Track your daily actions. Build consistency.",
+  "start_url": "./app/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f0e1d6",
+  "theme_color": "#b9795f",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
