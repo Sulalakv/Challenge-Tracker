@@ -1,14 +1,19 @@
 # My Challenges — Offline-first Challenge & Goal Tracker (PWA + FastAPI)
 
-Create your own challenges (study, skincare, fitness, anything), add daily tasks with flexible tracking types, and watch progress, streaks and calendars. Installable on phone and laptop, works offline, syncs across devices.
+Write your long-term **life goals** and plan the steps, then create your own challenges (study, skincare, fitness, anything), add daily tasks with flexible tracking types, and watch progress, streaks and calendars. Installable on phone and laptop, works offline, syncs across devices.
 
-**Deployment status:** Planned — currently running locally.
+**Live demo:** _add your Cloudflare Pages URL_ · **API docs:** _your-api.onrender.com/docs_
+
+## Features
+- **Life goals:** write big goals ("get a good job"), break them into steps, link tracking challenges; goal progress combines steps + challenges.
+- **Challenges:** custom tasks, 8 tracking types, goals & milestones, streaks, calendar, charts, reports.
+- **Daily to-do notebook**, reminders, photos, history, offline PWA, multi-device sync.
 
 ## Stack
 | Layer | Tech |
 |---|---|
 | Frontend | Vanilla JS (ES6), HTML5, CSS3, SVG charts, **PWA** (manifest + service worker) |
-| Backend | **FastAPI**, SQLAlchemy 2, Pydantic v2, PyJWT, scrypt password hashing |
+| Backend | **FastAPI**, SQLAlchemy 2, Pydantic v2, PyJWT, scrypt password hashing, rate limiting, web push (VAPID) |
 | Database | PostgreSQL (Supabase/Neon free tier); SQLite for local dev & tests |
 | DevOps | GitHub Actions CI, Render (API), Cloudflare Pages (frontend), 12-factor config |
 
@@ -31,7 +36,7 @@ Create your own challenges (study, skincare, fitness, anything), add daily tasks
 ## Project structure
 ```
 backend/   app/{main,config,db,models,schemas,security}.py · app/routers/{auth,sync}.py · tests/
-frontend/  index.html · manifest.webmanifest · sw.js · css/ · js/{core,components,pages,services}/
+frontend/  (pages: dashboard, goals, challenges, todo, history, profile) index.html · manifest.webmanifest · sw.js · css/ · js/{core,components,pages,services}/
 render.yaml · .github/workflows/ci.yml
 ```
 
@@ -52,5 +57,13 @@ pytest -q   # in backend/
 ## API
 `POST /api/auth/register` · `POST /api/auth/login` · `POST /api/sync` · `GET /api/health` (interactive docs at `/docs`)
 
+## Push reminders & scheduler (free)
+1. `pip install -r backend/requirements.txt && python backend/scripts/gen_vapid.py` → add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` to Render env vars.
+2. Copy Render's generated `CRON_SECRET`. In GitHub → Settings → Secrets → Actions add `CRON_SECRET` and `API_URL` (your Render URL).
+3. `.github/workflows/reminders.yml` calls `POST /api/push/tick` every 5 min; the server sends due reminders to subscribed devices.
+4. In the app: Me → Enable reminders (on iPhone, add to Home Screen first).
+
+Security notes: login is rate-limited (8 tries / 5 min per IP+email, env-configurable), registration 10/hour per IP.
+
 ## Roadmap
-Web-push reminders, rate limiting, per-field merge instead of per-record, export/import, Docker.
+Per-field merge instead of per-record, export/import, Docker.

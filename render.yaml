@@ -12,5 +12,13 @@ services:
         generateValue: true
       - key: DATABASE_URL   # paste your Supabase/Neon Postgres connection string
         sync: false
+      - key: CRON_SECRET     # shared secret the GitHub Actions scheduler sends
+        generateValue: true
+      - key: VAPID_PUBLIC_KEY   # from scripts/gen_vapid.py
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT      # e.g. mailto:you@gmail.com
+        sync: false
       - key: CORS_ORIGINS   # e.g. https://your-app.pages.dev
         sync: false

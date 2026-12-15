@@ -21,11 +21,26 @@ class TokenOut(BaseModel):
 
 
 class ItemIO(BaseModel):
-    kind: Literal["challenge", "todo", "meta"]
+    kind: Literal["challenge", "todo", "meta", "goal"]
     key: str = Field(max_length=64)
     data: dict[str, Any] = {}
     updated_at: int
     deleted: bool = False
+
+
+class PushKeys(BaseModel):
+    p256dh: str = Field(max_length=200)
+    auth: str = Field(max_length=100)
+
+
+class PushIn(BaseModel):
+    endpoint: str = Field(max_length=1000)
+    keys: PushKeys
+    tz_offset: int = Field(default=0, ge=-840, le=840)
+
+
+class UnsubIn(BaseModel):
+    endpoint: str = Field(max_length=1000)
 
 
 class SyncIn(BaseModel):

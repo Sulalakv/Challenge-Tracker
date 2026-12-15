@@ -15,6 +15,16 @@ class User(Base):
     created_at: Mapped[DateTime] = mapped_column(DateTime, server_default=func.now())
 
 
+class PushSub(Base):
+    __tablename__ = "push_subs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    endpoint: Mapped[str] = mapped_column(Text, unique=True)
+    p256dh: Mapped[str] = mapped_column(String(200))
+    auth: Mapped[str] = mapped_column(String(100))
+    tz_offset: Mapped[int] = mapped_column(default=0)  # JS getTimezoneOffset(): minutes behind UTC
+
+
 class Item(Base):
     __tablename__ = "items"
     __table_args__ = (UniqueConstraint("user_id", "kind", "key"),)
