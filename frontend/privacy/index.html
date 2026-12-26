@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy &amp; beta information | My Challenges</title>
-  <meta name="description" content="Information about using the My Challenges beta, local storage, account data and reminders.">
+  <meta name="description" content="Information about how My Challenges stores account data, offline data, export and deletion controls, email verification, and push reminders.">
   <link rel="stylesheet" href="../css/landing.css">
   <link rel="icon" href="../icons/icon-192.png">
 </head>
@@ -12,16 +12,37 @@
   <main class="container document">
     <h1>Privacy &amp; beta information</h1>
     <p>My Challenges is a personal productivity app in beta. Use it for ordinary habits, tasks and personal goals. Do not enter confidential, medical, financial or other sensitive information.</p>
-    <h2>Account and activity data</h2>
-    <p>The app uses your account details to sign you in and associates synchronized challenge, goal and to-do records with your account. The app also stores a working copy of data on your device so that cached features can work offline.</p>
+
+    <h2>What data we collect</h2>
+    <p>When you create an account, we store your email address, display name, a salted scrypt password hash (never your plain-text password), email verification status, account creation timestamp, and a coarse last-active timestamp used only for aggregate adoption counts (such as daily and weekly active users).</p>
+    <p>Your synchronized challenges, life goals, milestones, timetable schedules, custom fields, daily to-do lists, and notes are stored in our database and linked strictly to your account.</p>
+    <p>Temporary, SHA-256-hashed single-use tokens are stored briefly when you request email verification or a password reset, and expire automatically.</p>
+
     <h2>Offline storage and synchronization</h2>
-    <p>Some data may remain on the device you use. Avoid using the app on a shared device if you do not want others to have access to local information. Signing out is not the same as clearing all browser storage. Synchronization depends on a network connection and service availability.</p>
-    <h2>Notifications</h2>
-    <p>When you enable push notifications on a supported browser, a subscription is used to deliver reminders. You can withdraw notification permission in your browser or device settings.</p>
+    <p>The app keeps a working copy of your data and session token in your browser's <code>localStorage</code> so that you can keep using the app offline after loading it once. Progress photos you attach are compressed and kept locally in your browser rather than uploaded to the sync server.</p>
+    <p>Avoid using the app on a shared device if you do not want others to access cached data. Signing out ends your session token on that device; use <strong>Delete account</strong> or clear browser storage to remove cached data completely. Online synchronization requires an internet connection and service availability.</p>
+
+    <h2>Interactive demo</h2>
+    <p>The optional demo uses example data rather than a real account. Demo edits stay in the current tab using browser session storage (reset on a new day or on request). The demo does not call our API, sync to the database, or register for email or push notifications. Do not enter sensitive personal information here.</p>
+
+    <h2>Email delivery</h2>
+    <p>When email delivery is configured by the service operator, your email address is used solely to send account verification and password reset links via the configured transactional email provider. We do not sell email addresses or send marketing newsletters.</p>
+
+    <h2>Push notifications</h2>
+    <p>If you choose to enable push reminders on a supported browser, your browser's push subscription endpoint, encryption keys, and timezone (offset/IANA zone) are stored so scheduled reminders can be delivered at your local time. A short-lived delivery log (7 days) prevents duplicate notifications. You can disable reminders anytime from the Profile page or withdraw permission in your browser settings. Expired subscriptions are removed automatically.</p>
+
+    <h2>Data export and account deletion</h2>
+    <p>You can download a portable JSON backup of your data at any time from <strong>Profile → Backup &amp; data export</strong>.</p>
+    <p>You can permanently delete your account from <strong>Profile → Delete account</strong> after confirming your password and typing <code>DELETE</code>. Deleting your account removes your user record, synchronized challenges, goals, to-do lists, auth tokens, push subscriptions, and reminder delivery logs from the server, revokes active sessions, and clears local cached data on the current device. Other previously signed-in devices are notified and cleared the next time they attempt to sync while online.</p>
+
+    <h2>Analytics and security</h2>
+    <p>We do not use third-party advertising trackers or expose personal user data through public analytics endpoints. Aggregate counts (total users, active users, challenges, completed tasks) are accessible only to the project administrator with a protected server token.</p>
+
     <h2>Hosted beta</h2>
-    <p>Online features rely on internet services and may occasionally be delayed or interrupted. Keep your own backup of important information and do not rely on the app for time-critical reminders.</p>
+    <p>Online features rely on free-tier cloud infrastructure and may occasionally sleep, experience delays, or be interrupted. Keep your own JSON backup of important information and do not rely on the app for time-critical reminders.</p>
+
     <h2>Feedback</h2>
-    <p>Report general bugs through the <a href="https://github.com/Sulalakv/Challenge-Tracker">project repository</a>. Issues there may be public, so never post your password, personal records or notification subscription details. Contact the project owner privately for questions regarding your account or personal information.</p>
+    <p>Report general bugs through the <a href="https://github.com/Sulalakv/Challenge-Tracker" rel="noopener">project repository</a>. Issues there may be public, so never post your password, reset links, personal records, or notification subscription details. Contact the project owner privately for questions regarding your account or personal information.</p>
     <p><a href="../">← Back to My Challenges</a></p>
   </main>
 </body></html>

@@ -1,5 +1,5 @@
 /* Cache the landing page and complete app shell, but never API requests. */
-const V = 'ct-v4';
+const V = 'ct-v9-recruiter-demo';
 const APP_SHELL = [
   "./",
   "./app/",
@@ -10,8 +10,10 @@ const APP_SHELL = [
   "icons/icon-512.png",
   "css/base.css",
   "css/pages/todo.css",
+  "css/pages/planner.css",
   "js/config.js",
   "js/core/state.js",
+  "js/core/planner-engine.js",
   "js/core/logic.js",
   "js/core/charts.js",
   "js/components/task-row.js",
@@ -28,6 +30,7 @@ const APP_SHELL = [
   "js/pages/profile.js",
   "js/pages/goals.js",
   "js/pages/todo.js",
+  "js/pages/planner.js",
   "js/pages/form.js",
   "js/core/render.js",
   "js/services/api.js",
@@ -35,37 +38,36 @@ const APP_SHELL = [
   "js/services/push.js",
   "js/services/icons.js",
   "js/services/reminders.js",
+  "js/core/demo.js",
   "js/main.js"
 ];
 const absolute = path => new URL(path, self.registration.scope).href;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(V).then(cache =>
-    cache.addAll(APP_SHELL.map(absolute))
-  ).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(V).then(cache => cache.addAll(APP_SHELL.map(absolute))).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(key => key.startsWith('ct-') && key !== V)
-        .map(key => caches.delete(key))
-  )).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith('ct-') && key !== V).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin ||
-      url.pathname.startsWith('/api/')) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   event.respondWith((async () => {
     const cache = await caches.open(V);
-    // Resolve query-string variants of the public pages to their cached HTML.
     const path = url.pathname;
     const known = path === '/' || path === '/index.html' ? './' :
       path === '/app' || path === '/app/' || path === '/app/index.html' ? './app/' :
       path === '/privacy' || path === '/privacy/' || path === '/privacy/index.html' ? './privacy/' : null;
     if (request.mode === 'navigate') {
-      // Network-first navigation prevents serving the previous version's home page.
       try {
         const response = await fetch(request);
         if (response.ok && !response.redirected && known) {
@@ -80,8 +82,7 @@ self.addEventListener('fetch', event => {
           });
       }
     }
-    const cached = await cache.match(request) ||
-      (known && await cache.match(absolute(known)));
+    const cached = await cache.match(request) || (known && await cache.match(absolute(known)));
     if (cached) return cached;
     try {
       const response = await fetch(request);
@@ -90,7 +91,6 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch (_) {
-      // A missing, non-cached asset must not reject the FetchEvent promise.
       return new Response('Resource unavailable offline.', {
         status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
       });
@@ -101,23 +101,34 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let data = {};
   try { data = event.data.json(); } catch (_) {}
+  const targetUrl = typeof data.url === 'string' && data.url.startsWith('./app/') ? data.url : './app/';
   event.waitUntil(self.registration.showNotification(data.title || 'Reminder', {
     body: data.body || '',
     icon: absolute('icons/icon-192.png'),
     badge: absolute('icons/icon-192.png'),
-    tag: data.tag || 'ct'
+    tag: data.tag || 'ct',
+    data: { url: targetUrl }
   }));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const rel = event.notification.data && typeof event.notification.data.url === 'string' ? event.notification.data.url : './app/';
+  const target = new URL(rel, self.registration.scope);
+  // Only allow navigating within our own origin.
+  const safeHref = target.origin === self.location.origin ? target.href : absolute('./app/');
   event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const app = windows.find(client => {
       const path = new URL(client.url).pathname;
-      return path === '/app/' || path === '/app' || path === '/app/index.html';
+      return new URL(client.url).searchParams.get('demo') !== '1' && (path === '/app/' || path === '/app' || path === '/app/index.html');
     });
-    if (app) return app.focus();
-    return self.clients.openWindow(absolute('./app/'));
+    if (app) {
+      if ('navigate' in app && target.search) {
+        try { await app.navigate(safeHref); } catch (_) {}
+      }
+      return app.focus();
+    }
+    return self.clients.openWindow(safeHref);
   })());
 });

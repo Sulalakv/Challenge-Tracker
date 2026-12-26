@@ -1,5 +1,5 @@
 /* Core logic: scheduling, completion %, streaks, goal progress, logging */
-const sched=(c,d)=>c.tasks.filter(t=>t.days[pd(d).getDay()]!==false&&(!t.from||t.from<=d)&&(!t.off||d<t.off));
+const sched=(c,d)=>c.tasks.filter(t=>typeof isTaskDue=='function'?isTaskDue(c,t,d):(t.days[pd(d).getDay()]!==false&&(!t.from||t.from<=d)&&(!t.off||d<t.off)));
 function st(c,t,d){const l=(c.logs[d]||{})[t.id]||{};if(l.s=='skip')return'skip';const y=t.type;if(y=='check'||y=='yesno')return l.s=='done'?'done':'no';if(y=='notes')return l.n?'done':'no';if(l.v===undefined||l.v==='')return'no';const v=+l.v;if(y=='rating')return v>0?'done':'no';return v>=(+t.target||(y=='percent'?100:1e-9))?'done':'no'}
 function ds(c,d){let tot=0,dn=0;const ts=sched(c,d);ts.forEach(t=>{const r=st(c,t,d);if(r!='skip'){tot++;if(r=='done')dn++}});return{tot,dn,ts,pct:tot?Math.round(dn/tot*100):0}}
 function ok(c,d){const s=ds(c,d);if(!s.tot)return null;return c.succ.mode=='one'?s.dn>=1:s.pct>=(+c.succ.val||100)}
