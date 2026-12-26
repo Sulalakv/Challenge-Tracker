@@ -1,5 +1,5 @@
 /* Cache the landing page and complete app shell, but never API requests. */
-const V = 'ct-v9-recruiter-demo';
+const V = 'ct-v10-live-api';
 const APP_SHELL = [
   "./",
   "./app/",
