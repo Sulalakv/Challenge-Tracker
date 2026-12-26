@@ -1,2 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /privacy/
+Disallow: /app/
+
+# Update with your deployed Cloudflare Pages URL after deployment:
+# Sitemap: https://YOUR-APP.pages.dev/sitemap.xml

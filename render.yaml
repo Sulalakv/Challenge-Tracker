@@ -8,17 +8,39 @@ services:
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
+      - key: ENV
+        value: production
       - key: SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL   # paste your Supabase/Neon Postgres connection string
+      - key: DATABASE_URL          # Supabase PostgreSQL connection string (use Transaction/Session pooler for IPv4 compatibility)
         sync: false
-      - key: CRON_SECRET     # shared secret the GitHub Actions scheduler sends
+      - key: CORS_ORIGINS          # Exact Cloudflare Pages origin(s), e.g. https://your-app.pages.dev
+        sync: false
+      - key: APP_URL               # Frontend public URL for email verification & reset links, e.g. https://your-app.pages.dev
+        sync: false
+      - key: CRON_SECRET           # Shared secret sent by GitHub Actions reminder workflow
         generateValue: true
-      - key: VAPID_PUBLIC_KEY   # from scripts/gen_vapid.py
+      - key: ADMIN_TOKEN           # Secret token for GET /api/admin/metrics aggregate stats
+        generateValue: true
+      - key: VAPID_PUBLIC_KEY      # Generated with: python backend/scripts/gen_vapid.py
         sync: false
       - key: VAPID_PRIVATE_KEY
         sync: false
-      - key: VAPID_SUBJECT      # e.g. mailto:you@gmail.com
+      - key: VAPID_SUBJECT         # e.g. mailto:you@example.com
         sync: false
-      - key: CORS_ORIGINS   # e.g. https://your-app.pages.dev
+      - key: EMAIL_PROVIDER        # "resend", "smtp", or "none"
+        value: none
+      - key: EMAIL_FROM            # Verified sender, e.g. "My Challenges <noreply@yourdomain.com>"
         sync: false
+      - key: RESEND_API_KEY        # Required if EMAIL_PROVIDER=resend
+        sync: false
+      - key: SMTP_HOST             # Required if EMAIL_PROVIDER=smtp
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: REQUIRE_EMAIL_VERIFICATION
+        value: "0"
